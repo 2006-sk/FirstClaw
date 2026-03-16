@@ -54,6 +54,7 @@ async def start_incident(
         next_step=analysis.get("next_step", ""),
         dispatcher_summary=analysis.get("dispatcher_summary", ""),
         incident_summary=analysis.get("incident_summary", ""),
+        tts_priority=analysis.get("tts_priority") or "normal",
     )
 
 
@@ -112,6 +113,7 @@ async def incident_event(session_id: str, body: EventRequest) -> NextStepRespons
         next_step=next_step_text,
         why=result.get("why"),
         ask_user=result.get("ask_user"),
+        tts_priority=result.get("tts_priority") or "normal",
     )
 
 

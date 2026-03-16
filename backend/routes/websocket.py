@@ -71,6 +71,7 @@ async def incident_audio_websocket(websocket: WebSocket, session_id: str) -> Non
                 next_step=next_step_text,
                 why=result.get("why"),
                 ask_user=result.get("ask_user"),
+                tts_priority=result.get("tts_priority") or "normal",
             )
             await websocket.send_json(response.model_dump())
 

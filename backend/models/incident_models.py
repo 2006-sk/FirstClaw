@@ -40,6 +40,7 @@ class StartIncidentResponse(BaseModel):
     next_step: str
     dispatcher_summary: str
     incident_summary: str
+    tts_priority: Optional[Literal["urgent", "normal"]] = "normal"
 
 
 class NextStepResponse(BaseModel):
@@ -50,6 +51,7 @@ class NextStepResponse(BaseModel):
     next_step: str
     why: Optional[str] = None
     ask_user: Optional[str] = None
+    tts_priority: Optional[Literal["urgent", "normal"]] = "normal"
 
 
 class SessionStateResponse(BaseModel):
@@ -73,6 +75,7 @@ class WebSocketAssistantResponse(BaseModel):
     next_step: str
     why: Optional[str] = None
     ask_user: Optional[str] = None
+    tts_priority: Optional[Literal["urgent", "normal"]] = "normal"
 
 
 class WebSocketErrorResponse(BaseModel):
