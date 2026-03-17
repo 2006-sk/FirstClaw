@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>CivicClaw TTS Test</title>
+  <style>
+    body { font-family: system-ui, sans-serif; max-width: 480px; margin: 2rem auto; padding: 0 1rem; }
+    textarea { width: 100%; min-height: 80px; padding: 8px; box-sizing: border-box; }
+    button { margin-top: 8px; padding: 10px 20px; font-size: 1rem; cursor: pointer; }
+    audio { margin-top: 16px; width: 100%; }
+    .error { color: #c00; margin-top: 8px; }
+  </style>
+</head>
+<body>
+  <h1>Text → Speech</h1>
+  <p>Type text and click <strong>Speak</strong>. Open this page as <a href="/test"><code>http://localhost:8000/test</code></a> (same origin as the API).</p>
+  <textarea id="text" placeholder="Enter text to hear...">Hello! This is CivicClaw. You should hear this clearly.</textarea>
+  <br>
+  <button id="btn">Speak</button>
+  <div id="err" class="error"></div>
+  <audio id="player" controls></audio>
+
+  <script>
+    const textarea = document.getElementById('text');
+    const btn = document.getElementById('btn');
+    const player = document.getElementById('player');
+    const err = document.getElementById('err');
+
+    btn.addEventListener('click', async () => {
+      err.textContent = '';
+      const text = textarea.value.trim();
+      if (!text) {
+        err.textContent = 'Enter some text.';
+        return;
+      }
+      btn.disabled = true;
+      try {
+        const r = await fetch('/speak', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ text }),
+        });
+        if (!r.ok) {
+          const j = await r.json().catch(() => ({}));
+          const msg = j.detail || r.statusText || 'Request failed';
+          const fix = j.fix ? ' Fix: ' + j.fix : '';
+          throw new Error(msg + fix);
+        }
+        const blob = await r.blob();
+        if (blob.size === 0) {
+          throw new Error('Server returned empty audio');
+        }
+        const url = URL.createObjectURL(blob);
+        player.src = url;
+        player.play();
+      } catch (e) {
+        err.textContent = 'Error: ' + e.message;
+        player.removeAttribute('src');
+      } finally {
+        btn.disabled = false;
+      }
+    });
+  </script>
+</body>
+</html>
